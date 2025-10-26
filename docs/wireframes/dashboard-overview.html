@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PayFlow Dashboard - Overview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --pf-primary-500: #22C55E;
+      --pf-primary-600: #16A34A;
+      --pf-primary-50: #F0FDF4;
+      --pf-gray-900: #111827;
+      --pf-gray-800: #1F2937;
+      --pf-gray-600: #4B5563;
+      --pf-gray-500: #6B7280;
+      --pf-gray-300: #D1D5DB;
+      --pf-gray-200: #E5E7EB;
+      --pf-gray-100: #F3F4F6;
+      --pf-bg-primary: #FFFFFF;
+      --pf-bg-secondary: #F9FAFB;
+      --pf-text-primary: #111827;
+      --pf-text-secondary: #4B5563;
+      --pf-text-tertiary: #6B7280;
+      --pf-info-500: #3B82F6;
+      --pf-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --pf-font-mono: 'JetBrains Mono', 'Courier New', monospace;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: var(--pf-font-sans);
+      background: var(--pf-bg-secondary);
+      color: var(--pf-text-primary);
+    }
+
+    /* Layout */
+    .dashboard {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 32px 24px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 32px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-icon {
+      width: 40px;
+      height: 40px;
+      background: var(--pf-primary-500);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 20px;
+    }
+
+    .logo-text {
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .user-menu {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .merchant-badge {
+      padding: 8px 16px;
+      background: var(--pf-bg-primary);
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--pf-text-secondary);
+      border: 1px solid var(--pf-gray-200);
+    }
+
+    /* Page Title */
+    .page-title {
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .page-subtitle {
+      font-size: 16px;
+      color: var(--pf-text-secondary);
+      margin-bottom: 32px;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+      margin-bottom: 32px;
+    }
+
+    .stat-card {
+      background: var(--pf-bg-primary);
+      border-radius: 16px;
+      padding: 24px;
+      border: 1px solid var(--pf-gray-200);
+    }
+
+    .stat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+    }
+
+    .stat-label {
+      font-size: 14px;
+      color: var(--pf-text-tertiary);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.025em;
+    }
+
+    .stat-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stat-icon.success {
+      background: var(--pf-primary-50);
+      color: var(--pf-primary-600);
+    }
+
+    .stat-icon.info {
+      background: #EFF6FF;
+      color: var(--pf-info-500);
+    }
+
+    .stat-value {
+      font-size: 36px;
+      font-weight: 700;
+      color: var(--pf-text-primary);
+      margin-bottom: 8px;
+    }
+
+    .stat-change {
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .stat-change.positive {
+      color: var(--pf-primary-600);
+    }
+
+    /* Chart Section */
+    .chart-section {
+      background: var(--pf-bg-primary);
+      border-radius: 16px;
+      padding: 24px;
+      border: 1px solid var(--pf-gray-200);
+      margin-bottom: 32px;
+    }
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .chart-title {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .chart-filters {
+      display: flex;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--pf-gray-200);
+      background: var(--pf-bg-primary);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--pf-text-secondary);
+      cursor: pointer;
+      transition: all 150ms ease;
+    }
+
+    .filter-btn.active {
+      background: var(--pf-primary-50);
+      border-color: var(--pf-primary-500);
+      color: var(--pf-primary-600);
+    }
+
+    .filter-btn:hover {
+      border-color: var(--pf-gray-300);
+    }
+
+    .chart-placeholder {
+      height: 300px;
+      background: var(--pf-bg-secondary);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--pf-text-tertiary);
+      font-size: 14px;
+    }
+
+    /* Savings Breakdown */
+    .savings-section {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 24px;
+      margin-bottom: 32px;
+    }
+
+    .savings-card {
+      background: var(--pf-bg-primary);
+      border-radius: 16px;
+      padding: 24px;
+      border: 1px solid var(--pf-gray-200);
+    }
+
+    .savings-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .savings-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--pf-gray-200);
+    }
+
+    .savings-row:last-child {
+      border-bottom: none;
+    }
+
+    .savings-label {
+      font-size: 14px;
+      color: var(--pf-text-secondary);
+    }
+
+    .savings-value {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .savings-value.primary {
+      color: var(--pf-primary-600);
+    }
+
+    /* Quick Actions */
+    .quick-actions {
+      background: var(--pf-primary-50);
+      border-radius: 16px;
+      padding: 24px;
+      border: 1px solid var(--pf-primary-500);
+    }
+
+    .quick-actions-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .action-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .action-btn {
+      width: 100%;
+      padding: 12px 16px;
+      background: var(--pf-bg-primary);
+      border: 1px solid var(--pf-gray-200);
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--pf-text-primary);
+      cursor: pointer;
+      transition: all 150ms ease;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .action-btn:hover {
+      background: var(--pf-bg-secondary);
+      border-color: var(--pf-primary-500);
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .savings-section {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .dashboard {
+        padding: 24px 16px;
+      }
+
+      .header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+      }
+
+      .page-title {
+        font-size: 24px;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .stat-value {
+        font-size: 28px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard">
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">
+        <div class="logo-icon">P</div>
+        <span class="logo-text">PayFlow</span>
+      </div>
+      <div class="user-menu">
+        <div class="merchant-badge">Coffee Shop • 7Xg...4Kp2</div>
+      </div>
+    </header>
+
+    <!-- Page Title -->
+    <h1 class="page-title">Dashboard Overview</h1>
+    <p class="page-subtitle">Monitor your payment performance and cost savings</p>
+
+    <!-- Stats Grid -->
+    <div class="stats-grid">
+      <!-- Total Revenue -->
+      <div class="stat-card">
+        <div class="stat-header">
+          <div>
+            <div class="stat-label">Total Revenue (24h)</div>
+          </div>
+          <div class="stat-icon success">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/>
+            </svg>
+          </div>
+        </div>
+        <div class="stat-value">$2,847.50</div>
+        <div class="stat-change positive">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 15l-6-6-6 6"/>
+          </svg>
+          <span>+12.5% from yesterday</span>
+        </div>
+      </div>
+
+      <!-- Transaction Count -->
+      <div class="stat-card">
+        <div class="stat-header">
+          <div>
+            <div class="stat-label">Transactions (24h)</div>
+          </div>
+          <div class="stat-icon info">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+            </svg>
+          </div>
+        </div>
+        <div class="stat-value">127</div>
+        <div class="stat-change positive">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 15l-6-6-6 6"/>
+          </svg>
+          <span>+8.3% from yesterday</span>
+        </div>
+      </div>
+
+      <!-- Success Rate -->
+      <div class="stat-card">
+        <div class="stat-header">
+          <div>
+            <div class="stat-label">Success Rate</div>
+          </div>
+          <div class="stat-icon success">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M9 12l2 2 4-4"/>
+            </svg>
+          </div>
+        </div>
+        <div class="stat-value">99.8%</div>
+        <div class="stat-change positive">
+          <span style="color: var(--pf-text-tertiary);">Powered by Gateway</span>
+        </div>
+      </div>
+
+      <!-- Cost Savings -->
+      <div class="stat-card">
+        <div class="stat-header">
+          <div>
+            <div class="stat-label">Cost Savings (24h)</div>
+          </div>
+          <div class="stat-icon success">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+            </svg>
+          </div>
+        </div>
+        <div class="stat-value">$57.15</div>
+        <div class="stat-change positive">
+          <span>~90% savings vs Jito-only</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Transaction Volume Chart -->
+    <div class="chart-section">
+      <div class="chart-header">
+        <h2 class="chart-title">Transaction Volume</h2>
+        <div class="chart-filters">
+          <button class="filter-btn">24H</button>
+          <button class="filter-btn active">7D</button>
+          <button class="filter-btn">30D</button>
+        </div>
+      </div>
+      <div class="chart-placeholder">
+        📊 Transaction volume chart (Line chart showing daily transaction counts)
+      </div>
+    </div>
+
+    <!-- Savings Breakdown & Quick Actions -->
+    <div class="savings-section">
+      <!-- Cost Breakdown -->
+      <div class="savings-card">
+        <h3 class="savings-title">Gateway Cost Breakdown</h3>
+        <div class="savings-row">
+          <div class="savings-label">Total Transactions (24h)</div>
+          <div class="savings-value">127</div>
+        </div>
+        <div class="savings-row">
+          <div class="savings-label">Successful via RPC (Free)</div>
+          <div class="savings-value primary">114 (89.8%)</div>
+        </div>
+        <div class="savings-row">
+          <div class="savings-label">Successful via Jito (Backup)</div>
+          <div class="savings-value">13 (10.2%)</div>
+        </div>
+        <div class="savings-row">
+          <div class="savings-label">Jito Tips Paid</div>
+          <div class="savings-value">$6.50</div>
+        </div>
+        <div class="savings-row">
+          <div class="savings-label">Cost if Jito-only</div>
+          <div class="savings-value">$63.50</div>
+        </div>
+        <div class="savings-row" style="padding-top: 16px; margin-top: 8px; border-top: 2px solid var(--pf-primary-500);">
+          <div class="savings-label" style="font-weight: 600; color: var(--pf-text-primary);">Total Savings</div>
+          <div class="savings-value primary" style="font-size: 18px;">$57.00</div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="quick-actions">
+        <h3 class="quick-actions-title">Quick Actions</h3>
+        <div class="action-list">
+          <button class="action-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+            </svg>
+            View All Transactions
+          </button>
+          <button class="action-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+              <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+            Widget Settings
+          </button>
+          <button class="action-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            </svg>
+            Download Report
+          </button>
+          <button class="action-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            Integration Docs
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PayFlow Dashboard - Transactions</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --pf-primary-500: #22C55E;
+      --pf-primary-600: #16A34A;
+      --pf-primary-50: #F0FDF4;
+      --pf-gray-900: #111827;
+      --pf-gray-800: #1F2937;
+      --pf-gray-600: #4B5563;
+      --pf-gray-500: #6B7280;
+      --pf-gray-300: #D1D5DB;
+      --pf-gray-200: #E5E7EB;
+      --pf-gray-100: #F3F4F6;
+      --pf-bg-primary: #FFFFFF;
+      --pf-bg-secondary: #F9FAFB;
+      --pf-text-primary: #111827;
+      --pf-text-secondary: #4B5563;
+      --pf-text-tertiary: #6B7280;
+      --pf-warning-500: #F59E0B;
+      --pf-warning-50: #FFFBEB;
+      --pf-error-500: #EF4444;
+      --pf-error-50: #FEF2F2;
+      --pf-usdc-blue: #2775CA;
+      --pf-usdt-green: #26A17B;
+      --pf-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --pf-font-mono: 'JetBrains Mono', 'Courier New', monospace;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: var(--pf-font-sans);
+      background: var(--pf-bg-secondary);
+      color: var(--pf-text-primary);
+    }
+
+    .dashboard {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 32px 24px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 32px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-icon {
+      width: 40px;
+      height: 40px;
+      background: var(--pf-primary-500);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 20px;
+    }
+
+    .logo-text {
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .page-title {
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .page-subtitle {
+      font-size: 16px;
+      color: var(--pf-text-secondary);
+      margin-bottom: 32px;
+    }
+
+    /* Filters */
+    .filters-section {
+      background: var(--pf-bg-primary);
+      border-radius: 16px;
+      padding: 24px;
+      border: 1px solid var(--pf-gray-200);
+      margin-bottom: 24px;
+    }
+
+    .filters-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .filter-label {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--pf-text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.025em;
+    }
+
+    .filter-select {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 2px solid var(--pf-gray-300);
+      background: var(--pf-bg-primary);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--pf-text-primary);
+      cursor: pointer;
+    }
+
+    .filter-select:focus {
+      outline: none;
+      border-color: var(--pf-primary-500);
+    }
+
+    /* Transactions Table */
+    .transactions-section {
+      background: var(--pf-bg-primary);
+      border-radius: 16px;
+      border: 1px solid var(--pf-gray-200);
+      overflow: hidden;
+    }
+
+    .table-header {
+      padding: 24px;
+      border-bottom: 1px solid var(--pf-gray-200);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .table-title {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .table-count {
+      font-size: 14px;
+      color: var(--pf-text-tertiary);
+    }
+
+    .export-btn {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 2px solid var(--pf-gray-200);
+      background: var(--pf-bg-primary);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--pf-text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 150ms ease;
+    }
+
+    .export-btn:hover {
+      border-color: var(--pf-primary-500);
+      background: var(--pf-primary-50);
+      color: var(--pf-primary-600);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead {
+      background: var(--pf-bg-secondary);
+    }
+
+    th {
+      text-align: left;
+      padding: 16px 24px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--pf-text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.025em;
+    }
+
+    td {
+      padding: 16px 24px;
+      border-top: 1px solid var(--pf-gray-200);
+    }
+
+    tbody tr:hover {
+      background: var(--pf-bg-secondary);
+    }
+
+    /* Status Badge */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .status-badge.success {
+      background: var(--pf-primary-50);
+      color: var(--pf-primary-600);
+    }
+
+    .status-badge.pending {
+      background: var(--pf-warning-50);
+      color: var(--pf-warning-500);
+    }
+
+    .status-badge.failed {
+      background: var(--pf-error-50);
+      color: var(--pf-error-500);
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    /* Token Badge */
+    .token-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .token-icon {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+    }
+
+    .usdc { background: var(--pf-usdc-blue); }
+    .usdt { background: var(--pf-usdt-green); }
+
+    /* Signature */
+    .signature {
+      font-family: var(--pf-font-mono);
+      font-size: 13px;
+      color: var(--pf-text-secondary);
+    }
+
+    .signature-link {
+      color: var(--pf-primary-600);
+      text-decoration: none;
+      transition: color 150ms ease;
+    }
+
+    .signature-link:hover {
+      color: var(--pf-primary-500);
+      text-decoration: underline;
+    }
+
+    /* Gateway Path Badge */
+    .path-badge {
+      display: inline-flex;
+      padding: 2px 8px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .path-badge.rpc {
+      background: var(--pf-primary-50);
+      color: var(--pf-primary-600);
+    }
+
+    .path-badge.jito {
+      background: var(--pf-warning-50);
+      color: var(--pf-warning-500);
+    }
+
+    /* Pagination */
+    .pagination {
+      padding: 24px;
+      border-top: 1px solid var(--pf-gray-200);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .pagination-info {
+      font-size: 14px;
+      color: var(--pf-text-tertiary);
+    }
+
+    .pagination-controls {
+      display: flex;
+      gap: 8px;
+    }
+
+    .page-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 2px solid var(--pf-gray-200);
+      background: var(--pf-bg-primary);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--pf-text-secondary);
+      cursor: pointer;
+      transition: all 150ms ease;
+    }
+
+    .page-btn:hover {
+      border-color: var(--pf-primary-500);
+      background: var(--pf-primary-50);
+      color: var(--pf-primary-600);
+    }
+
+    .page-btn.active {
+      background: var(--pf-primary-500);
+      border-color: var(--pf-primary-500);
+      color: white;
+    }
+
+    @media (max-width: 1024px) {
+      table {
+        font-size: 14px;
+      }
+
+      th, td {
+        padding: 12px 16px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .dashboard {
+        padding: 24px 16px;
+      }
+
+      .page-title {
+        font-size: 24px;
+      }
+
+      .filters-grid {
+        grid-template-columns: 1fr;
+      }
+
+      table {
+        display: block;
+        overflow-x: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard">
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">
+        <div class="logo-icon">P</div>
+        <span class="logo-text">PayFlow</span>
+      </div>
+    </header>
+
+    <!-- Page Title -->
+    <h1 class="page-title">Transaction History</h1>
+    <p class="page-subtitle">View and manage all payment transactions</p>
+
+    <!-- Filters -->
+    <div class="filters-section">
+      <div class="filters-grid">
+        <div class="filter-group">
+          <label class="filter-label" for="status-filter">Status</label>
+          <select id="status-filter" class="filter-select">
+            <option>All Statuses</option>
+            <option>Confirmed</option>
+            <option>Pending</option>
+            <option>Failed</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label class="filter-label" for="token-filter">Token</label>
+          <select id="token-filter" class="filter-select">
+            <option>All Tokens</option>
+            <option>USDC</option>
+            <option>USDT</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label class="filter-label" for="path-filter">Gateway Path</label>
+          <select id="path-filter" class="filter-select">
+            <option>All Paths</option>
+            <option>RPC</option>
+            <option>Jito</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label class="filter-label" for="date-filter">Date Range</label>
+          <select id="date-filter" class="filter-select">
+            <option>Last 7 days</option>
+            <option>Last 30 days</option>
+            <option>Last 90 days</option>
+            <option>All time</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Transactions Table -->
+    <div class="transactions-section">
+      <div class="table-header">
+        <div>
+          <h2 class="table-title">Recent Transactions</h2>
+          <p class="table-count">Showing 1-10 of 127 transactions</p>
+        </div>
+        <button class="export-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+          </svg>
+          Export CSV
+        </button>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Signature</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Gateway Path</th>
+            <th>Fee</th>
+            <th>Time</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <a href="#" class="signature signature-link">5J8K...Nc6P</a>
+            </td>
+            <td>
+              <div class="token-badge">
+                <div class="token-icon usdc"></div>
+                <span>25.00</span>
+              </div>
+            </td>
+            <td>
+              <span class="status-badge success">
+                <span class="status-dot"></span>
+                Confirmed
+              </span>
+            </td>
+            <td>
+              <span class="path-badge rpc">RPC</span>
+            </td>
+            <td>$0.0005</td>
+            <td style="color: var(--pf-text-tertiary); font-size: 14px;">2 min ago</td>
+          </tr>
+          <tr>
+            <td>
+              <a href="#" class="signature signature-link">3Hx9...Qm4L</a>
+            </td>
+            <td>
+              <div class="token-badge">
+                <div class="token-icon usdc"></div>
+                <span>50.00</span>
+              </div>
+            </td>
+            <td>
+              <span class="status-badge success">
+                <span class="status-dot"></span>
+                Confirmed
+              </span>
+            </td>
+            <td>
+              <span class="path-badge rpc">RPC</span>
+            </td>
+            <td>$0.0005</td>
+            <td style="color: var(--pf-text-tertiary); font-size: 14px;">5 min ago</td>
+          </tr>
+          <tr>
+            <td>
+              <a href="#" class="signature signature-link">7Km2...Vp8R</a>
+            </td>
+            <td>
+              <div class="token-badge">
+                <div class="token-icon usdt"></div>
+                <span>15.50</span>
+              </div>
+            </td>
+            <td>
+              <span class="status-badge pending">
+                <span class="status-dot"></span>
+                Pending
+              </span>
+            </td>
+            <td>
+              <span class="path-badge jito">Jito</span>
+            </td>
+            <td>$0.50</td>
+            <td style="color: var(--pf-text-tertiary); font-size: 14px;">Just now</td>
+          </tr>
+          <tr>
+            <td>
+              <a href="#" class="signature signature-link">9Lp4...Wr3N</a>
+            </td>
+            <td>
+              <div class="token-badge">
+                <div class="token-icon usdc"></div>
+                <span>100.00</span>
+              </div>
+            </td>
+            <td>
+              <span class="status-badge success">
+                <span class="status-dot"></span>
+                Confirmed
+              </span>
+            </td>
+            <td>
+              <span class="path-badge rpc">RPC</span>
+            </td>
+            <td>$0.0005</td>
+            <td style="color: var(--pf-text-tertiary); font-size: 14px;">12 min ago</td>
+          </tr>
+          <tr>
+            <td>
+              <a href="#" class="signature signature-link">2Fn8...Ks9M</a>
+            </td>
+            <td>
+              <div class="token-badge">
+                <div class="token-icon usdc"></div>
+                <span>35.75</span>
+              </div>
+            </td>
+            <td>
+              <span class="status-badge success">
+                <span class="status-dot"></span>
+                Confirmed
+              </span>
+            </td>
+            <td>
+              <span class="path-badge jito">Jito</span>
+            </td>
+            <td>$0.50</td>
+            <td style="color: var(--pf-text-tertiary); font-size: 14px;">18 min ago</td>
+          </tr>
+          <tr>
+            <td>
+              <a href="#" class="signature signature-link">6Qr5...Tp2H</a>
+            </td>
+            <td>
+              <div class="token-badge">
+                <div class="token-icon usdc"></div>
+                <span>12.00</span>
+              </div>
+            </td>
+            <td>
+              <span class="status-badge failed">
+                <span class="status-dot"></span>
+                Failed
+              </span>
+            </td>
+            <td>-</td>
+            <td>-</td>
+            <td style="color: var(--pf-text-tertiary); font-size: 14px;">22 min ago</td>
+          </tr>
+          <tr>
+            <td>
+              <a href="#" class="signature signature-link">4Ws7...Bk6J</a>
+            </td>
+            <td>
+              <div class="token-badge">
+                <div class="token-icon usdt"></div>
+                <span>75.00</span>
+              </div>
+            </td>
+            <td>
+              <span class="status-badge success">
+                <span class="status-dot"></span>
+                Confirmed
+              </span>
+            </td>
+            <td>
+              <span class="path-badge rpc">RPC</span>
+            </td>
+            <td>$0.0005</td>
+            <td style="color: var(--pf-text-tertiary); font-size: 14px;">28 min ago</td>
+          </tr>
+          <tr>
+            <td>
+              <a href="#" class="signature signature-link">8Nv3...Dp9Q</a>
+            </td>
+            <td>
+              <div class="token-badge">
+                <div class="token-icon usdc"></div>
+                <span>20.00</span>
+              </div>
+            </td>
+            <td>
+              <span class="status-badge success">
+                <span class="status-dot"></span>
+                Confirmed
+              </span>
+            </td>
+            <td>
+              <span class="path-badge rpc">RPC</span>
+            </td>
+            <td>$0.0005</td>
+            <td style="color: var(--pf-text-tertiary); font-size: 14px;">35 min ago</td>
+          </tr>
+          <tr>
+            <td>
+              <a href="#" class="signature signature-link">1Cr6...Hm5K</a>
+            </td>
+            <td>
+              <div class="token-badge">
+                <div class="token-icon usdc"></div>
+                <span>45.50</span>
+              </div>
+            </td>
+            <td>
+              <span class="status-badge success">
+                <span class="status-dot"></span>
+                Confirmed
+              </span>
+            </td>
+            <td>
+              <span class="path-badge rpc">RPC</span>
+            </td>
+            <td>$0.0005</td>
+            <td style="color: var(--pf-text-tertiary); font-size: 14px;">42 min ago</td>
+          </tr>
+          <tr>
+            <td>
+              <a href="#" class="signature signature-link">5Mp2...Yq7L</a>
+            </td>
+            <td>
+              <div class="token-badge">
+                <div class="token-icon usdt"></div>
+                <span>30.00</span>
+              </div>
+            </td>
+            <td>
+              <span class="status-badge success">
+                <span class="status-dot"></span>
+                Confirmed
+              </span>
+            </td>
+            <td>
+              <span class="path-badge jito">Jito</span>
+            </td>
+            <td>$0.50</td>
+            <td style="color: var(--pf-text-tertiary); font-size: 14px;">1 hour ago</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Pagination -->
+      <div class="pagination">
+        <div class="pagination-info">
+          Showing 1-10 of 127 transactions
+        </div>
+        <div class="pagination-controls">
+          <button class="page-btn" disabled>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M15 18l-6-6 6-6"/>
+            </svg>
+          </button>
+          <button class="page-btn active">1</button>
+          <button class="page-btn">2</button>
+          <button class="page-btn">3</button>
+          <button class="page-btn">...</button>
+          <button class="page-btn">13</button>
+          <button class="page-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 18l6-6-6-6"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,23 @@
+{
+  "name": "payflow-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PayFlow - Sanctum Gateway-powered checkout widget for Solana payments",
+  "scripts": {
+    "dev": "concurrently \"pnpm dev:widget\" \"pnpm dev:api\"",
+    "dev:widget": "pnpm --filter @payflow/widget dev",
+    "dev:api": "pnpm --filter @payflow/api dev",
+    "build": "pnpm --filter @payflow/widget build && pnpm --filter @payflow/api build",
+    "test": "pnpm --filter @payflow/widget test && pnpm --filter @payflow/api test",
+    "lint": "pnpm --filter \"@payflow/*\" lint",
+    "format": "prettier --write \"packages/**/src/**/*.{ts,tsx,js,jsx,json}\""
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "prettier": "^3.4.2"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "pnpm": ">=8.0.0"
+  }
+}

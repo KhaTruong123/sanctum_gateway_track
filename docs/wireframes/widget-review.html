@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PayFlow Widget - Review Transaction</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --pf-primary-500: #22C55E;
+      --pf-primary-600: #16A34A;
+      --pf-primary-700: #15803D;
+      --pf-primary-50: #F0FDF4;
+      --pf-gray-900: #111827;
+      --pf-gray-600: #4B5563;
+      --pf-gray-500: #6B7280;
+      --pf-gray-300: #D1D5DB;
+      --pf-gray-200: #E5E7EB;
+      --pf-gray-100: #F3F4F6;
+      --pf-bg-primary: #FFFFFF;
+      --pf-bg-secondary: #F9FAFB;
+      --pf-text-primary: #111827;
+      --pf-text-secondary: #4B5563;
+      --pf-text-tertiary: #6B7280;
+      --pf-usdc-blue: #2775CA;
+      --pf-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --pf-font-mono: 'JetBrains Mono', 'Courier New', monospace;
+      --pf-space-2: 8px;
+      --pf-space-3: 12px;
+      --pf-space-4: 16px;
+      --pf-space-6: 24px;
+      --pf-space-8: 32px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: var(--pf-font-sans);
+      background: var(--pf-bg-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: var(--pf-space-4);
+    }
+
+    .pf-backdrop {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(17, 24, 39, 0.75);
+      backdrop-filter: blur(4px);
+      z-index: 9998;
+    }
+
+    .pf-widget {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      background: var(--pf-bg-primary);
+      border-radius: 24px;
+      padding: var(--pf-space-8);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      z-index: 9999;
+    }
+
+    .pf-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--pf-space-6);
+    }
+
+    .pf-back-btn {
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: var(--pf-gray-100);
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--pf-gray-600);
+      transition: all 150ms ease;
+    }
+
+    .pf-back-btn:hover {
+      background: var(--pf-gray-200);
+    }
+
+    .pf-close-btn {
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: var(--pf-gray-100);
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--pf-gray-600);
+      transition: all 150ms ease;
+    }
+
+    .pf-close-btn:hover {
+      background: var(--pf-gray-200);
+    }
+
+    .pf-title {
+      font-size: 30px;
+      font-weight: 700;
+      color: var(--pf-text-primary);
+      margin-bottom: var(--pf-space-6);
+      line-height: 1.2;
+    }
+
+    /* Amount Display */
+    .pf-amount-display {
+      text-align: center;
+      padding: var(--pf-space-8) var(--pf-space-4);
+      background: var(--pf-bg-secondary);
+      border-radius: 16px;
+      margin-bottom: var(--pf-space-6);
+    }
+
+    .pf-amount-value {
+      font-size: 48px;
+      font-weight: 700;
+      color: var(--pf-text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--pf-space-3);
+      margin-bottom: var(--pf-space-2);
+    }
+
+    .pf-token-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--pf-space-2);
+      padding: 6px 12px;
+      background: var(--pf-bg-primary);
+      border-radius: 20px;
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .pf-token-icon-lg {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--pf-usdc-blue);
+    }
+
+    .pf-amount-usd {
+      font-size: 16px;
+      color: var(--pf-text-tertiary);
+      font-weight: 500;
+    }
+
+    /* Transaction Details */
+    .pf-tx-details {
+      display: flex;
+      flex-direction: column;
+      gap: var(--pf-space-4);
+      margin-bottom: var(--pf-space-6);
+    }
+
+    .pf-tx-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: var(--pf-space-4);
+      background: var(--pf-bg-secondary);
+      border-radius: 12px;
+    }
+
+    .pf-tx-label {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--pf-text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.025em;
+    }
+
+    .pf-tx-value {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--pf-text-primary);
+      text-align: right;
+    }
+
+    .pf-tx-value-mono {
+      font-family: var(--pf-font-mono);
+      font-size: 13px;
+      color: var(--pf-text-secondary);
+    }
+
+    .pf-merchant-inline {
+      display: flex;
+      align-items: center;
+      gap: var(--pf-space-2);
+    }
+
+    .pf-merchant-icon-sm {
+      width: 24px;
+      height: 24px;
+      background: var(--pf-gray-200);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--pf-gray-600);
+    }
+
+    /* Fee Breakdown */
+    .pf-fee-card {
+      padding: var(--pf-space-4);
+      background: var(--pf-primary-50);
+      border-radius: 12px;
+      border: 1px solid var(--pf-primary-500);
+      margin-bottom: var(--pf-space-6);
+    }
+
+    .pf-fee-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--pf-space-2);
+    }
+
+    .pf-fee-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .pf-fee-label {
+      font-size: 14px;
+      color: var(--pf-text-secondary);
+    }
+
+    .pf-fee-value {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--pf-text-primary);
+    }
+
+    .pf-fee-value.optimized {
+      color: var(--pf-primary-600);
+    }
+
+    .pf-fee-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      background: var(--pf-primary-500);
+      color: white;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* Buttons */
+    .pf-btn-primary {
+      width: 100%;
+      padding: 16px 32px;
+      border-radius: 12px;
+      border: none;
+      background: var(--pf-primary-500);
+      color: white;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 150ms ease;
+      font-family: inherit;
+      margin-bottom: var(--pf-space-3);
+    }
+
+    .pf-btn-primary:hover {
+      background: var(--pf-primary-600);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
+    }
+
+    .pf-btn-primary:active {
+      background: var(--pf-primary-700);
+      transform: translateY(0);
+    }
+
+    .pf-btn-secondary {
+      width: 100%;
+      padding: 12px 24px;
+      border-radius: 12px;
+      border: 2px solid var(--pf-gray-200);
+      background: transparent;
+      color: var(--pf-text-secondary);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 150ms ease;
+      font-family: inherit;
+    }
+
+    .pf-btn-secondary:hover {
+      border-color: var(--pf-gray-300);
+      background: var(--pf-bg-secondary);
+    }
+
+    @media (max-width: 640px) {
+      .pf-widget {
+        padding: var(--pf-space-6);
+      }
+
+      .pf-title {
+        font-size: 24px;
+      }
+
+      .pf-amount-value {
+        font-size: 40px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="pf-backdrop"></div>
+
+  <div class="pf-widget" role="dialog" aria-labelledby="pf-widget-title" aria-modal="true">
+    <!-- Header -->
+    <div class="pf-header">
+      <button class="pf-back-btn" aria-label="Go back">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M15 18l-6-6 6-6"/>
+        </svg>
+      </button>
+      <button class="pf-close-btn" aria-label="Close payment widget">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Title -->
+    <h1 id="pf-widget-title" class="pf-title">Review Payment</h1>
+
+    <!-- Amount Display -->
+    <div class="pf-amount-display">
+      <div class="pf-amount-value">
+        25.00
+        <span class="pf-token-badge">
+          <div class="pf-token-icon-lg"></div>
+          USDC
+        </span>
+      </div>
+      <div class="pf-amount-usd">≈ $25.00 USD</div>
+    </div>
+
+    <!-- Transaction Details -->
+    <div class="pf-tx-details">
+      <div class="pf-tx-row">
+        <div class="pf-tx-label">To</div>
+        <div class="pf-tx-value">
+          <div class="pf-merchant-inline">
+            <div class="pf-merchant-icon-sm">C</div>
+            <span>Coffee Shop</span>
+          </div>
+          <div class="pf-tx-value-mono" style="margin-top: 4px;">7Xg...4Kp2</div>
+        </div>
+      </div>
+
+      <div class="pf-tx-row">
+        <div class="pf-tx-label">From</div>
+        <div class="pf-tx-value">
+          <div class="pf-tx-value-mono">9Zm...3Lr8</div>
+        </div>
+      </div>
+
+      <div class="pf-tx-row">
+        <div class="pf-tx-label">Network</div>
+        <div class="pf-tx-value">Solana</div>
+      </div>
+    </div>
+
+    <!-- Fee Breakdown -->
+    <div class="pf-fee-card">
+      <div class="pf-fee-row">
+        <div class="pf-fee-label">Network Fee</div>
+        <div class="pf-fee-value optimized">
+          ~$0.0005
+          <span class="pf-fee-badge">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+              <path d="M5 13l4 4L19 7"/>
+            </svg>
+            Optimized
+          </span>
+        </div>
+      </div>
+      <div class="pf-fee-row">
+        <div class="pf-fee-label">Gateway Processing</div>
+        <div class="pf-fee-value">Free</div>
+      </div>
+      <div class="pf-fee-row" style="padding-top: 12px; margin-top: 12px; border-top: 1px solid rgba(34, 197, 94, 0.2);">
+        <div class="pf-fee-label" style="font-weight: 600; color: var(--pf-text-primary);">Total</div>
+        <div class="pf-fee-value" style="font-size: 16px;">$25.00</div>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <button class="pf-btn-primary">
+      Approve in Phantom
+    </button>
+    <button class="pf-btn-secondary">
+      Edit Payment
+    </button>
+  </div>
+</body>
+</html>
